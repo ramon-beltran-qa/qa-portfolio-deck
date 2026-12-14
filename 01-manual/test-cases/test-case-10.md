@@ -1,21 +1,29 @@
-# TC-10: Verificar comportamiento con HTTP (sin S)
+# TC-10: Logout returns to the login page
 
-| Campo | Valor |
-|-------|-------|
+| Field | Value |
+|---|---|
 | **ID** | TC-10 |
-| **Tipo de prueba** | Seguridad / Redirección |
-| **Prioridad** | Media |
-| **Módulo** | example.com |
+| **Requirement** | REQ-10 |
+| **Type** | Functional / Session |
+| **Priority** | High |
+| **Module** | Session |
+| **Application** | Sauce Demo (Swag Labs), https://www.saucedemo.com |
 
-## Precondiciones
-- Herramienta curl disponible
+## Preconditions
+- Logged in at https://www.saucedemo.com as `standard_user` / `secret_sauce`
 
-## Pasos
-1. Ejecutar: `curl -I http://example.com`
-2. Observar el código de respuesta
+## Steps
+1. Open the menu (top left)
+2. Click **Logout**
 
-## Resultado esperado
-El servidor responde en HTTP (200 OK en la verificación actual). Nota: el comportamiento ideal sería redirigir 301 a HTTPS — se registra como observación de mejora.
+## Expected result
+The app returns to the login page at the site root and the **Login** button is visible.
 
-## Resultado actual
-✅ PASS — Verificado el 2026-09-20
+## Actual result
+✅ PASS: executed 2026-12-14, Chromium, Windows 11.
+
+## Automation
+Covered by `test_logout_returns_to_login` in [test_saucedemo.py](../../02-automation/playwright/tests/test_saucedemo.py).
+
+## Notes
+Related defect: after logging back in, the cart still has the items from before logout: see [BUG-05](../bug-reports/bug-05.md) (automated: `test_bug05_cart_persists_after_logout`).

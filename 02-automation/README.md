@@ -1,39 +1,41 @@
-# Módulo 2: QA Automation
+# Module 2: Test automation
 
-Automatización de pruebas UI (E2E) y API.
+## UI / E2E: Playwright + pytest
 
-## 🎭 Playwright + Python + pytest
+12 tests on **Sauce Demo** ([`tests/test_saucedemo.py`](playwright/tests/test_saucedemo.py)):
+login (valid, wrong password, locked-out user), inventory (6 products, sort by price), cart
+(add/remove, contents), checkout (required fields, totals and confirmation), logout, and automated
+reproductions of **BUG-02** and **BUG-05**.
 
-Tests E2E sobre dos aplicaciones objetivo:
-
-| Suite | App | Tests | Qué cubre |
-|-------|-----|-------|-----------|
-| [test_example.py](playwright/test_example.py) | example.com | 2 | Título, contenido, enlace |
-| [tests/test_saucedemo.py](playwright/tests/test_saucedemo.py) | saucedemo.com | 8 | Login (±), inventario, carrito, checkout completo, reproducción de BUG-02, logout |
-
-```bash
-cd playwright
-pytest -v                # corre los 10 tests
-```
-
-## 🔌 API Testing con Postman + Newman
-
-Colección sobre [JSONPlaceholder](https://jsonplaceholder.typicode.com) — los 5 métodos CRUD:
-
-| Request | Validaciones |
-|---------|--------------|
-| GET /posts | 200, 100 posts, estructura de cada uno, tiempo < 2s |
-| GET /posts/1 | 200, estructura, id=1, title no vacío |
-| POST /posts | 201, recurso creado con id=101 |
-| PUT /posts/1 | 200, campos actualizados |
-| DELETE /posts/1 | 200, respuesta objeto vacío |
+- **Page Object Model:** one class per screen in [`pages/`](playwright/pages/); tests never touch selectors.
+- **pytest-playwright fixtures:** `page` per test, `logged_in` fixture in [`conftest.py`](playwright/conftest.py).
+- **Traceability:** each test's docstring names its test case and requirement (e.g. `TC-09 / REQ-09`).
+- **Debugging:** on failure, Playwright keeps a trace and a screenshot (`test-results/`); an HTML
+  report is always generated (`reports/e2e-report.html`). In CI both are uploaded as artifacts.
 
 ```bash
-newman run postman/collection.json -e postman/environment.json
+cd 02-automation/playwright
+pip install -r requirements.txt
+python -m playwright install chromium
+pytest -v
 ```
 
-**Resultado local:** 5/5 requests, 14/14 assertions ✅
+## API: Postman + Newman
 
-## 🤖 CI
+Collection on [JSONPlaceholder](https://jsonplaceholder.typicode.com), full CRUD: 5 requests, 14 assertions.
 
-GitHub Actions corre ambas suites en cada push: Playwright (10 tests) + Newman (5 requests). Ver [workflow](../.github/workflows/test.yml).
+| Request | Checks |
+|---|---|
+| `GET /posts` | 200, 100 posts, structure of each post, response time < 2 s |
+| `GET /posts/1` | 200, structure, `id = 1`, title not empty |
+| `POST /posts` | 201, created with `id = 101` |
+| `PUT /posts/1` | 200, fields updated |
+| `DELETE /posts/1` | 200, empty object |
+
+```bash
+newman run 02-automation/postman/collection.json -e 02-automation/postman/environment.json
+```
+
+## CI
+[GitHub Actions](../.github/workflows/test.yml) runs E2E, API and performance as three parallel
+jobs on every push and pull request.

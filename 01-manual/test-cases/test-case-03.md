@@ -1,21 +1,27 @@
-# TC-03: Verificar texto descriptivo del dominio
+# TC-03: Locked-out user cannot log in
 
-| Campo | Valor |
-|-------|-------|
+| Field | Value |
+|---|---|
 | **ID** | TC-03 |
-| **Tipo de prueba** | Funcional / Contenido |
-| **Prioridad** | Media |
-| **Módulo** | example.com |
+| **Requirement** | REQ-03 |
+| **Type** | Functional / Negative |
+| **Priority** | High |
+| **Module** | Login |
+| **Application** | Sauce Demo (Swag Labs), https://www.saucedemo.com |
 
-## Precondiciones
-- Página https://example.com cargada
+## Preconditions
+- Browser open at https://www.saucedemo.com
 
-## Pasos
-1. Cargar https://example.com
-2. Leer el párrafo bajo el encabezado
+## Steps
+1. Type `locked_out_user` in **Username**
+2. Type `secret_sauce` in **Password**
+3. Click **Login**
 
-## Resultado esperado
-El párrafo contiene el texto: *"This domain is for use in documentation examples without needing permission. Avoid use in operations."*
+## Expected result
+An error is shown: *Epic sadface: Sorry, this user has been locked out.* The user stays on the login page.
 
-## Resultado actual
-✅ PASS — Verificado el 2026-09-20
+## Actual result
+✅ PASS: executed 2026-12-14, Chromium, Windows 11.
+
+## Automation
+Covered by `test_login_locked_out_user_is_rejected` in [test_saucedemo.py](../../02-automation/playwright/tests/test_saucedemo.py).

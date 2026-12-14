@@ -1,22 +1,28 @@
-# TC-08: Verificar visualización responsive
+# TC-08: Checkout form requires First Name
 
-| Campo | Valor |
-|-------|-------|
+| Field | Value |
+|---|---|
 | **ID** | TC-08 |
-| **Tipo de prueba** | UI / Compatibilidad |
-| **Prioridad** | Media |
-| **Módulo** | example.com |
+| **Requirement** | REQ-08 |
+| **Type** | Functional / Negative |
+| **Priority** | High |
+| **Module** | Checkout |
+| **Application** | Sauce Demo (Swag Labs), https://www.saucedemo.com |
 
-## Precondiciones
-- Navegador con herramientas de desarrollador
+## Preconditions
+- Logged in at https://www.saucedemo.com as `standard_user` / `secret_sauce`
+- *Sauce Labs Backpack* in the cart
 
-## Pasos
-1. Cargar https://example.com
-2. Abrir DevTools (F12)
-3. Probar los viewports: 1920px, 768px, 375px
+## Steps
+1. Open the cart and click **Checkout**
+2. Leave all fields empty
+3. Click **Continue**
 
-## Resultado esperado
-La página se visualiza correctamente en los 3 tamaños, sin scroll horizontal ni elementos cortados.
+## Expected result
+The form does not advance and shows *Error: First Name is required*.
 
-## Resultado actual
-✅ PASS — Verificado el 2026-09-20
+## Actual result
+✅ PASS: executed 2026-12-14, Chromium, Windows 11.
+
+## Automation
+Covered by `test_checkout_empty_form_requires_first_name` in [test_saucedemo.py](../../02-automation/playwright/tests/test_saucedemo.py).

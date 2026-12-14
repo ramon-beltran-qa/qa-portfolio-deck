@@ -1,21 +1,29 @@
-# TC-06: Verificar código de respuesta HTTP 200
+# TC-06: Add and remove a product updates the cart badge
 
-| Campo | Valor |
-|-------|-------|
+| Field | Value |
+|---|---|
 | **ID** | TC-06 |
-| **Tipo de prueba** | Funcional / API |
-| **Prioridad** | Alta |
-| **Módulo** | example.com |
+| **Requirement** | REQ-06 |
+| **Type** | Functional |
+| **Priority** | High |
+| **Module** | Cart |
+| **Application** | Sauce Demo (Swag Labs), https://www.saucedemo.com |
 
-## Precondiciones
-- Herramienta curl o navegador disponible
+## Preconditions
+- Logged in at https://www.saucedemo.com as `standard_user` / `secret_sauce`
+- Cart is empty
 
-## Pasos
-1. Ejecutar: `curl -I https://example.com`
-2. Observar el código de estado
+## Steps
+1. Click **Add to cart** on *Sauce Labs Backpack*
+2. Check the cart icon badge
+3. Click **Remove** on the same product
+4. Check the cart icon again
 
-## Resultado esperado
-El servidor responde con código **HTTP 200 OK** y Content-Type **text/html**.
+## Expected result
+After step 1 the badge shows **1** and the button changes to **Remove**. After step 3 the badge disappears.
 
-## Resultado actual
-✅ PASS — Verificado el 2026-09-20
+## Actual result
+✅ PASS: executed 2026-12-14, Chromium, Windows 11.
+
+## Automation
+Covered by `test_add_and_remove_product_updates_badge` in [test_saucedemo.py](../../02-automation/playwright/tests/test_saucedemo.py).

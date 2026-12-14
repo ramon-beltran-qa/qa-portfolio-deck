@@ -1,43 +1,52 @@
-# Test Plan — example.com
+# Test Plan: Sauce Demo (Swag Labs)
 
-## 1. Objetivo
-Validar el comportamiento, contenido y disponibilidad del sitio **https://example.com** como aplicación objetivo de pruebas, cubriendo aspectos funcionales, de UI, seguridad básica y performance.
+## 1. Objective
+Verify that a customer can log in, browse products, manage the cart and complete a purchase on
+**https://www.saucedemo.com**, and find defects in input validation and session handling before release.
 
-## 2. Alcance
+## 2. Scope
 
-### Dentro del alcance
-- Verificación de contenido (título, encabezados, texto, enlaces)
-- Comprobación de respuesta HTTP y certificado SSL
-- Medición de tiempos de carga
-- Visualización responsive en 3 viewpoints
-- Validez estructural del HTML
+### In scope
+- Login (valid, invalid and locked-out users)
+- Inventory (product list, sorting)
+- Cart (add, remove, contents)
+- Checkout (required fields, totals, order confirmation, input validation)
+- Session (logout and state after logout)
+- Public REST API contract (JSONPlaceholder, `02-automation/postman/`)
+- Load behaviour of a public demo API (QuickPizza, `03-performance/`)
 
-### Fuera del alcance
-- Pruebas de backend / base de datos (el sitio es estático)
-- Pruebas de carga masiva (se cubren en el módulo 03-performance con k6)
-- Pruebas en navegadores obsoletos (IE, etc.)
+### Out of scope
+- Payment processing (the demo has no real payment)
+- Other demo users (`problem_user`, `performance_glitch_user`, …): next cycle
+- Browsers other than Chromium; mobile devices
 
-## 3. Tipos de prueba
+## 3. Test approach
 
-| Tipo | Descripción | Casos |
-|------|-------------|-------|
-| Funcional | Contenido y comportamiento esperado | TC-01, TC-02, TC-03, TC-04, TC-06 |
-| UI / Compatibilidad | Visualización y responsive | TC-02, TC-08 |
-| Seguridad básica | HTTPS, certificado, redirección | TC-05, TC-10 |
-| Performance | Tiempos de respuesta | TC-07 |
-| Estructural | Validez del HTML | TC-09 |
+| Level | How | Where |
+|---|---|---|
+| Manual functional | 10 scripted test cases | `01-manual/test-cases/` |
+| Exploratory | Input validation and session; findings filed as bugs | `01-manual/bug-reports/` |
+| UI automation (E2E) | Playwright + pytest, Page Object Model, runs on every push | `02-automation/playwright/` |
+| API | Postman collection run by Newman, runs on every push | `02-automation/postman/` |
+| Performance | k6 load test with thresholds, runs on every push | `03-performance/` |
 
-## 4. Criterios de entrada
-- Sitio https://example.com accesible desde la red de pruebas
-- Navegador actualizado (Chrome/Edge/Firefox)
-- Herramientas disponibles: curl, DevTools
+Every requirement is mapped to its tests in the [traceability matrix](TRACEABILITY-MATRIX.md).
 
-## 5. Criterios de salida
-- 100% de los casos ejecutados
-- 0 defectos críticos o altos abiertos
-- Evidencia registrada en cada test case
+## 4. Environment
+- Application: https://www.saucedemo.com (public demo, test credentials published on the login page)
+- Browser: Chromium (Playwright); manual runs on Chrome, Windows 11
+- CI: GitHub Actions, `ubuntu-latest`
 
-## 6. Entregables
-- 10 test cases documentados (carpeta test-cases/)
-- Reportes de bugs (carpeta bug-reports/)
-- Matriz de trazabilidad (próxima entrega)
+## 5. Entry criteria
+- Application reachable
+- Test cases reviewed and linked to a requirement
+
+## 6. Exit criteria
+- 100% of test cases executed
+- All automated suites green in CI
+- No open Critical defects; open High defects documented with reproduction steps
+
+## 7. Deliverables
+- 10 test cases, 5 bug reports, traceability matrix
+- 12 automated E2E tests, 5 API requests (14 assertions), 1 k6 load test
+- CI reports downloadable from each GitHub Actions run (HTML E2E report, Newman HTML report, k6 summary)

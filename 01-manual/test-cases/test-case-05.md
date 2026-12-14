@@ -1,22 +1,27 @@
-# TC-05: Verificar carga por HTTPS con certificado válido
+# TC-05: Sort products by price, low to high
 
-| Campo | Valor |
-|-------|-------|
+| Field | Value |
+|---|---|
 | **ID** | TC-05 |
-| **Tipo de prueba** | Seguridad |
-| **Prioridad** | Alta |
-| **Módulo** | example.com |
+| **Requirement** | REQ-05 |
+| **Type** | Functional |
+| **Priority** | Medium |
+| **Module** | Inventory |
+| **Application** | Sauce Demo (Swag Labs), https://www.saucedemo.com |
 
-## Precondiciones
-- Conexión a internet activa
+## Preconditions
+- Logged in at https://www.saucedemo.com as `standard_user` / `secret_sauce`
 
-## Pasos
-1. Cargar https://example.com
-2. Verificar el candado de seguridad en el navegador
-3. Inspeccionar el certificado
+## Steps
+1. Open the sort dropdown (top right)
+2. Select **Price (low to high)**
+3. Read the prices from top to bottom
 
-## Resultado esperado
-La página carga por HTTPS sin advertencias. El certificado SSL es válido y está firmado por una CA reconocida (Let's Encrypt / IANA).
+## Expected result
+Prices are in ascending order: $7.99 first, $49.99 last.
 
-## Resultado actual
-✅ PASS — Verificado el 2026-09-20
+## Actual result
+✅ PASS: executed 2026-12-14, Chromium, Windows 11.
+
+## Automation
+Covered by `test_inventory_sort_price_low_to_high` in [test_saucedemo.py](../../02-automation/playwright/tests/test_saucedemo.py).

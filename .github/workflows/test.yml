@@ -8,6 +8,7 @@ jobs:
   e2e:
     name: E2E (Playwright + pytest, saucedemo.com)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: 02-automation/playwright
@@ -37,6 +38,7 @@ jobs:
   api:
     name: API (Postman + Newman, JSONPlaceholder)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,6 +58,7 @@ jobs:
   performance:
     name: Performance (k6, QuickPizza)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: grafana/setup-k6-action@v1

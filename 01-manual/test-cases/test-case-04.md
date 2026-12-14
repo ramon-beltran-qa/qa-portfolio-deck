@@ -1,23 +1,27 @@
-# TC-04: Verificar enlace Learn more
+# TC-04: Inventory lists all six products
 
-| Campo | Valor |
-|-------|-------|
+| Field | Value |
+|---|---|
 | **ID** | TC-04 |
-| **Tipo de prueba** | Funcional |
-| **Prioridad** | Alta |
-| **Módulo** | example.com |
+| **Requirement** | REQ-04 |
+| **Type** | Functional / UI |
+| **Priority** | Medium |
+| **Module** | Inventory |
+| **Application** | Sauce Demo (Swag Labs), https://www.saucedemo.com |
 
-## Precondiciones
-- Página https://example.com cargada
+## Preconditions
+- Logged in at https://www.saucedemo.com as `standard_user` / `secret_sauce`
 
-## Pasos
-1. Cargar https://example.com
-2. Localizar el enlace de la página
-3. Verificar su texto y destino
-4. Hacer clic
+## Steps
+1. Look at the product list on `/inventory.html`
+2. Count the product cards
+3. Check each card has name, description, price and **Add to cart** button
 
-## Resultado esperado
-El enlace muestra el texto **Learn more** y dirige a **https://iana.org/domains/example**.
+## Expected result
+Exactly **6** products are listed, each with name, description, price and an **Add to cart** button.
 
-## Resultado actual
-✅ PASS — Verificado el 2026-09-20
+## Actual result
+✅ PASS: executed 2026-12-14, Chromium, Windows 11.
+
+## Automation
+Covered by `test_inventory_lists_six_products` in [test_saucedemo.py](../../02-automation/playwright/tests/test_saucedemo.py).

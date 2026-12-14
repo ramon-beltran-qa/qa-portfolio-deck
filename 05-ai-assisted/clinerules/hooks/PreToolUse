@@ -1,0 +1,4 @@
+#!/bin/sh
+input=$(cat)
+echo "$input" >> /home/coder/hooks.log
+echo "{\"cancel\": false}"

@@ -1,160 +1,131 @@
-"""Tests E2E sobre saucedemo.com (Swag Labs) — flujo completo de compra.
+"""E2E tests for saucedemo.com (Swag Labs): the full purchase flow.
 
-Cubre: login, inventario, carrito, checkout y reproducción del BUG-02
-(checkout acepta nombre de 500 caracteres).
+Covers login, inventory, cart, checkout and logout, plus automated
+reproductions of BUG-02 and BUG-05. Each docstring names the manual test
+case (TC) and requirement (REQ) it covers: see 01-manual/TRACEABILITY-MATRIX.md.
 """
-import pytest
-from playwright.sync_api import sync_playwright, expect
+import re
 
-BASE_URL = "https://www.saucedemo.com"
-STANDARD_USER = "standard_user"
-PASSWORD = "secret_sauce"
+from playwright.sync_api import Page, expect
 
+from pages import LoginPage, InventoryPage, CartPage, CheckoutPage
 
-# ---------- Helpers ----------
-
-def _login(page, username=STANDARD_USER, password=PASSWORD):
-    page.goto(f"{BASE_URL}/")
-    page.fill("#user-name", username)
-    page.fill("#password", password)
-    page.click("#login-button")
-    page.wait_for_url("**/inventory.html")
+BACKPACK = "sauce-labs-backpack"
 
 
-def _add_backpack_and_go_to_cart(page):
-    page.click('[data-test="add-to-cart-sauce-labs-backpack"]')
-    page.click(".shopping_cart_link")
-    page.wait_for_url("**/cart.html")
+def _go_to_checkout(inventory: InventoryPage) -> CheckoutPage:
+    inventory.add_to_cart(BACKPACK)
+    inventory.open_cart()
+    CartPage(inventory.page).checkout()
+    return CheckoutPage(inventory.page)
 
 
-# ---------- Tests ----------
+# ---------- Login ----------
 
-def test_login_exitoso():
-    """Login con standard_user redirige al inventario."""
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        _login(page)
-        expect(page).to_have_url(f"{BASE_URL}/inventory.html")
-        assert page.title() == "Swag Labs"
-        browser.close()
+def test_login_valid_credentials_opens_inventory(page: Page):
+    """TC-01 / REQ-01"""
+    LoginPage(page).open().login()
+    expect(page).to_have_url(re.compile(r"/inventory\.html$"))
+    expect(page).to_have_title("Swag Labs")
 
 
-def test_login_fallido_password_malo():
-    """Password incorrecto muestra error y NO redirige."""
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.goto(f"{BASE_URL}/")
-        page.fill("#user-name", STANDARD_USER)
-        page.fill("#password", "password_incorrecta")
-        page.click("#login-button")
-        error = page.locator('[data-test="error"]')
-        expect(error).to_be_visible()
-        expect(error).to_contain_text("do not match")
-        assert "inventory" not in page.url
-        browser.close()
+def test_login_wrong_password_shows_error(page: Page):
+    """TC-02 / REQ-02"""
+    login = LoginPage(page).open()
+    login.login(password="wrong_password")
+    expect(login.error).to_contain_text("Username and password do not match")
+    expect(page).not_to_have_url(re.compile("inventory"))
 
 
-def test_inventario_6_productos():
-    """El inventario muestra 6 productos."""
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        _login(page)
-        items = page.locator(".inventory_item")
-        expect(items).to_have_count(6)
-        browser.close()
+def test_login_locked_out_user_is_rejected(page: Page):
+    """TC-03 / REQ-03"""
+    login = LoginPage(page).open()
+    login.login(username="locked_out_user")
+    expect(login.error).to_contain_text("Sorry, this user has been locked out.")
+    expect(page).not_to_have_url(re.compile("inventory"))
 
 
-def test_agregar_producto_al_carrito():
-    """Agregar un producto actualiza el badge del carrito a 1."""
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        _login(page)
-        page.click('[data-test="add-to-cart-sauce-labs-backpack"]')
-        badge = page.locator(".shopping_cart_badge")
-        expect(badge).to_have_text("1")
-        browser.close()
+# ---------- Inventory ----------
+
+def test_inventory_lists_six_products(logged_in: InventoryPage):
+    """TC-04 / REQ-04"""
+    expect(logged_in.items).to_have_count(6)
 
 
-def test_carrito_muestra_producto_agregado():
-    """El carrito lista el producto agregado con nombre y precio."""
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        _login(page)
-        _add_backpack_and_go_to_cart(page)
-        item = page.locator(".cart_item")
-        expect(item).to_have_count(1)
-        expect(page.locator(".inventory_item_name")).to_have_text("Sauce Labs Backpack")
-        expect(page.locator(".inventory_item_price")).to_have_text("$29.99")
-        browser.close()
+def test_inventory_sort_price_low_to_high(logged_in: InventoryPage):
+    """TC-05 / REQ-05"""
+    logged_in.sort_by("lohi")
+    prices = logged_in.price_values()
+    assert prices == sorted(prices), f"not sorted: {prices}"
 
 
-def test_checkout_flujo_completo():
-    """Checkout completo: datos válidos → overview → confirmación."""
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        _login(page)
-        _add_backpack_and_go_to_cart(page)
-        page.click('[data-test="checkout"]')
-        page.wait_for_url("**/checkout-step-one.html")
-        page.fill("#first-name", "Ramon")
-        page.fill("#last-name", "Beltran")
-        page.fill("#postal-code", "64650")
-        page.click('[data-test="continue"]')
-        page.wait_for_url("**/checkout-step-two.html")
-        # Verificar resumen: 1 item, precio total con tax
-        expect(page.locator(".cart_item")).to_have_count(1)
-        total = page.locator(".summary_total_label")
-        expect(total).to_contain_text("Total: $32.39")
-        page.click('[data-test="finish"]')
-        page.wait_for_url("**/checkout-complete.html")
-        expect(page.locator("h2")).to_have_text("Thank you for your order!")
-        browser.close()
+# ---------- Cart ----------
+
+def test_add_and_remove_product_updates_badge(logged_in: InventoryPage):
+    """TC-06 / REQ-06"""
+    logged_in.add_to_cart(BACKPACK)
+    expect(logged_in.cart_badge).to_have_text("1")
+    logged_in.remove_from_cart(BACKPACK)
+    expect(logged_in.cart_badge).to_have_count(0)
 
 
-def test_bug_02_checkout_acepta_nombre_500_caracteres():
-    """BUG-02: el checkout acepta un nombre de 500 caracteres sin error.
+def test_cart_shows_added_product_name_and_price(logged_in: InventoryPage):
+    """TC-07 / REQ-07"""
+    logged_in.add_to_cart(BACKPACK)
+    logged_in.open_cart()
+    cart = CartPage(logged_in.page)
+    expect(cart.items).to_have_count(1)
+    expect(cart.item_names).to_have_text("Sauce Labs Backpack")
+    expect(cart.item_prices).to_have_text("$29.99")
 
-    Reproduce el bug documentado en 01-manual/bug-reports/bug-02.md.
-    El test PASSEA cuando el bug sigue presente (comportamiento actual defectuoso).
-    Si algún día este test falla, significa que el bug fue corregido.
+
+# ---------- Checkout ----------
+
+def test_checkout_empty_form_requires_first_name(logged_in: InventoryPage):
+    """TC-08 / REQ-08"""
+    checkout = _go_to_checkout(logged_in)
+    checkout.continue_button.click()
+    expect(checkout.error).to_have_text("Error: First Name is required")
+
+
+def test_checkout_complete_flow_confirms_order(logged_in: InventoryPage):
+    """TC-09 / REQ-09"""
+    checkout = _go_to_checkout(logged_in)
+    checkout.fill_information("Ramon", "Beltran", "80000")
+    expect(checkout.items).to_have_count(1)
+    expect(checkout.total).to_have_text("Total: $32.39")  # $29.99 + 8% tax
+    checkout.finish()
+    expect(checkout.complete_header).to_have_text("Thank you for your order!")
+
+
+def test_bug02_checkout_accepts_500_char_first_name(logged_in: InventoryPage):
+    """REQ-11 / BUG-02 (01-manual/bug-reports/bug-02.md).
+
+    Documents the CURRENT defective behaviour: passes while the bug is
+    present. If it starts failing, the bug was fixed: close BUG-02.
     """
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        _login(page)
-        _add_backpack_and_go_to_cart(page)
-        page.click('[data-test="checkout"]')
-        page.wait_for_url("**/checkout-step-one.html")
-        page.fill("#first-name", "A" * 500)
-        page.fill("#last-name", "Beltran")
-        page.fill("#postal-code", "64650")
-        page.click('[data-test="continue"]')
-
-        # Comportamiento ACTUAL (bug): avanza sin error al paso 2
-        page.wait_for_url("**/checkout-step-two.html")
-        error = page.locator('[data-test="error"]')
-        assert error.count() == 0, "El formulario ahora muestra error — el bug fue corregido"
-        # Verificar que el valor viajó completo al resumen
-        nombre_resumen = page.locator(".summary_value_label").first
-        # El bug está confirmado: 500 chars aceptados
-        browser.close()
+    checkout = _go_to_checkout(logged_in)
+    checkout.fill_information("A" * 500, "Beltran", "80000")
+    expect(checkout.error).to_have_count(0)
+    expect(logged_in.page).to_have_url(re.compile(r"/checkout-step-two\.html$"))
 
 
-def test_logout_vacia_el_estado_de_sesion():
-    """Logout funciona y devuelve al login. (Relacionado con BUG-05: el carrito NO se vacía — documentado por separado.)"""
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        _login(page)
-        page.click("#react-burger-menu-btn")
-        page.wait_for_selector("#logout_sidebar_link", state="visible")
-        page.click("#logout_sidebar_link")
-        page.wait_for_url(f"{BASE_URL}/")
-        assert "inventory" not in page.url
-        browser.close()
+# ---------- Session ----------
+
+def test_logout_returns_to_login(logged_in: InventoryPage):
+    """TC-10 / REQ-10"""
+    logged_in.logout()
+    expect(logged_in.page).to_have_url(re.compile(r"saucedemo\.com/$"))
+    expect(LoginPage(logged_in.page).login_button).to_be_visible()
+
+
+def test_bug05_cart_persists_after_logout(logged_in: InventoryPage):
+    """REQ-10 / BUG-05 (01-manual/bug-reports/bug-05.md).
+
+    Documents the CURRENT defective behaviour: the cart survives a logout.
+    If it starts failing, the bug was fixed: close BUG-05.
+    """
+    logged_in.add_to_cart(BACKPACK)
+    logged_in.logout()
+    LoginPage(logged_in.page).login()
+    expect(logged_in.cart_badge).to_have_text("1")

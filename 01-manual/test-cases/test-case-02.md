@@ -1,21 +1,27 @@
-# TC-02: Verificar encabezado principal H1
+# TC-02: Login with a wrong password is rejected
 
-| Campo | Valor |
-|-------|-------|
+| Field | Value |
+|---|---|
 | **ID** | TC-02 |
-| **Tipo de prueba** | Funcional / UI |
-| **Prioridad** | Alta |
-| **Módulo** | example.com |
+| **Requirement** | REQ-02 |
+| **Type** | Functional / Negative |
+| **Priority** | High |
+| **Module** | Login |
+| **Application** | Sauce Demo (Swag Labs), https://www.saucedemo.com |
 
-## Precondiciones
-- Página https://example.com cargada
+## Preconditions
+- Browser open at https://www.saucedemo.com
 
-## Pasos
-1. Cargar https://example.com
-2. Localizar el encabezado principal de la página
+## Steps
+1. Type `standard_user` in **Username**
+2. Type `wrong_password` in **Password**
+3. Click **Login**
 
-## Resultado esperado
-La página muestra un único encabezado H1 con el texto **Example Domain**.
+## Expected result
+An error is shown: *Epic sadface: Username and password do not match any user in this service*. The user stays on the login page.
 
-## Resultado actual
-✅ PASS — Verificado el 2026-09-20
+## Actual result
+✅ PASS: executed 2026-12-14, Chromium, Windows 11.
+
+## Automation
+Covered by `test_login_wrong_password_shows_error` in [test_saucedemo.py](../../02-automation/playwright/tests/test_saucedemo.py).
